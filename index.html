@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Garoto que Aprendeu a Respirar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --paper: #f7f4ef;
+    --paper2: #f0ece4;
+    --ink: #1c1710;
+    --ink2: #2d2820;
+    --blue: #1e3a5f;
+    --blue-mid: #2e5480;
+    --blue-light: #5b8ab5;
+    --blue-pale: #a8c4dc;
+    --amber: #c97d2a;
+    --amber-light: #e8b06a;
+    --red-soft: #8b3030;
+    --cream: #e8dfc8;
+  }
+ 
+  * { margin:0; padding:0; box-sizing:border-box; }
+ 
+  body {
+    background: var(--bg);
+    font-family: 'Lora', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* Background atmosphere */
+  .atmosphere {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(30,58,95,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, rgba(201,125,42,0.12) 0%, transparent 50%),
+      #0a0c10;
+  }
+ 
+  /* Grain overlay */
+  .atmosphere::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+  }
+ 
+  /* Progress bar */
+  .progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue-mid), var(--blue-light), var(--amber-light));
+    z-index: 200;
+    transition: width 0.4s ease;
+  }
+ 
+  /* ===== COVER ===== */
+  #cover {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+  }
+ 
+  .cover-label {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 8px;
+    color: var(--blue-light);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: riseIn 1s ease forwards 0.4s;
+  }
+ 
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 700;
+    color: var(--paper);
+    line-height: 1.15;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: riseIn 1s ease forwards 0.7s;
+    text-shadow: 0 0 60px rgba(91,138,181,0.25);
+  }
+ 
+  .cover-title em {
+    font-style: italic;
+    color: var(--blue-pale);
+  }
+ 
+  .cover-subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--amber-light);
+    letter-spacing: 1px;
+    margin-bottom: 50px;
+    opacity: 0;
+    animation: riseIn 1s ease forwards 1s;
+  }
+ 
+  .cover-line {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(180deg, transparent, var(--blue-light), transparent);
+    margin: 0 auto 50px;
+    opacity: 0;
+    animation: fadeIn 1.5s ease forwards 1.3s;
+  }
+ 
+  .cover-quote {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    color: rgba(168,196,220,0.65);
+    max-width: 460px;
+    line-height: 1.9;
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: riseIn 1s ease forwards 1.6s;
+  }
+ 
+  .btn-start {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--blue-light), var(--blue-mid));
+    border: none;
+    padding: 16px 52px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    opacity: 0;
+    animation: riseIn 1s ease forwards 1.9s;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .btn-start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--amber-light), var(--amber));
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+ 
+  .btn-start:hover::after { opacity: 1; }
+  .btn-start span { position: relative; z-index: 1; }
+  .btn-start:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(46,84,128,0.4); }
+ 
+  /* ===== TOC ===== */
+  #toc {
+    display: none;
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 70px 24px 100px;
+  }
+ 
+  .toc-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+ 
+  .toc-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--paper);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+ 
+  .toc-header p {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    color: var(--blue-pale);
+    font-size: 0.95rem;
+  }
+ 
+  .toc-list { list-style: none; }
+ 
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 12px;
+    border-bottom: 1px solid rgba(91,138,181,0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+  }
+ 
+  .toc-item:hover {
+    background: rgba(46,84,128,0.12);
+    padding-left: 22px;
+  }
+ 
+  .toc-num {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--blue-light);
+    min-width: 90px;
+    text-transform: uppercase;
+  }
+ 
+  .toc-name {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--cream);
+    transition: color 0.3s;
+    flex: 1;
+  }
+ 
+  .toc-item:hover .toc-name { color: var(--paper); }
+ 
+  /* ===== BOOK ===== */
+  #book {
+    display: none;
+    position: relative;
+    z-index: 1;
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 0 20px 100px;
+  }
+ 
+  /* ===== CHAPTER ===== */
+  .chapter { display: none; }
+  .chapter.active {
+    display: block;
+    animation: fadeIn 0.7s ease;
+  }
+ 
+  .chapter-header {
+    text-align: center;
+    padding: 80px 0 50px;
+  }
+ 
+  .ch-label {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 7px;
+    color: var(--blue-light);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 18px;
+  }
+ 
+  .ch-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.7rem, 4.5vw, 2.8rem);
+    color: var(--paper);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 14px;
+    text-shadow: 0 0 30px rgba(91,138,181,0.2);
+  }
+ 
+  .ch-sub {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--amber-light);
+    letter-spacing: 1px;
+  }
+ 
+  .ch-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 30px 0;
+    color: var(--blue-light);
+    opacity: 0.5;
+  }
+ 
+  .ch-divider::before,
+  .ch-divider::after {
+    content: '';
+    display: block;
+    width: 70px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blue-light));
+  }
+ 
+  .ch-divider::after {
+    background: linear-gradient(90deg, var(--blue-light), transparent);
+  }
+ 
+  /* Page */
+  .page {
+    background: linear-gradient(175deg, var(--paper) 0%, var(--paper2) 100%);
+    padding: clamp(32px, 6vw, 72px) clamp(26px, 7vw, 82px);
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(46,84,128,0.15),
+      0 24px 80px rgba(0,0,0,0.7),
+      0 0 0 8px rgba(10,12,16,0.6);
+  }
+ 
+  /* Subtle inner border */
+  .page::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(46,84,128,0.08);
+    pointer-events: none;
+  }
+ 
+  /* Spine shadow */
+  .page::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(0,0,0,0.12), transparent);
+    pointer-events: none;
+  }
+ 
+  .page p {
+    font-family: 'Lora', serif;
+    font-size: clamp(1rem, 2.1vw, 1.1rem);
+    line-height: 2;
+    color: var(--ink2);
+    margin-bottom: 1.7em;
+    text-align: justify;
+    hyphens: auto;
+  }
+ 
+  .page p:first-of-type::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 4.5em;
+    font-weight: 700;
+    float: left;
+    line-height: 0.72;
+    margin: 8px 14px 0 0;
+    color: var(--blue);
+  }
+ 
+  .page p em { font-style: italic; color: var(--blue); }
+  .page p strong { font-weight: 600; color: var(--ink); }
+ 
+  /* Dialogue */
+  .dial {
+    font-style: italic;
+    border-left: 2px solid rgba(46,84,128,0.25);
+    padding-left: 20px;
+    margin: 1.6em 0 1.6em 12px;
+    color: var(--ink);
+  }
+ 
+  /* Highlight / emotional moment */
+  .hl {
+    background: rgba(46,84,128,0.06);
+    border-top: 1px solid rgba(46,84,128,0.15);
+    border-bottom: 1px solid rgba(46,84,128,0.15);
+    padding: 22px 30px;
+    margin: 2.2em 0;
+    text-align: center;
+  }
+ 
+  .hl p {
+    font-family: 'Playfair Display', serif !important;
+    font-style: italic !important;
+    font-size: clamp(1.05rem, 2.3vw, 1.25rem) !important;
+    color: var(--blue) !important;
+    margin: 0 !important;
+    line-height: 1.7 !important;
+  }
+ 
+  /* Section break */
+  .scene-break {
+    text-align: center;
+    color: var(--blue-mid);
+    font-size: 1.1rem;
+    letter-spacing: 10px;
+    margin: 2.5em 0;
+    opacity: 0.5;
+  }
+ 
+  /* Chapter nav */
+  .ch-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 0 16px;
+    gap: 12px;
+  }
+ 
+  .ch-nav-btn {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue-pale);
+    background: rgba(46,84,128,0.08);
+    border: 1px solid rgba(46,84,128,0.2);
+    padding: 12px 22px;
+    cursor: pointer;
+    transition: all 0.3s;
+    flex: 1;
+    max-width: 180px;
+  }
+ 
+  .ch-nav-btn:hover:not(:disabled) {
+    background: rgba(46,84,128,0.2);
+    border-color: var(--blue-light);
+    color: var(--paper);
+  }
+ 
+  .ch-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+ 
+  .ch-nav-center {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(168,196,220,0.4);
+    cursor: pointer;
+    transition: color 0.3s;
+    text-align: center;
+  }
+ 
+  .ch-nav-center:hover { color: var(--blue-pale); }
+ 
+  /* Nav top */
+  .nav-back {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 4px;
+    color: var(--blue-pale);
+    background: transparent;
+    border: 1px solid rgba(91,138,181,0.2);
+    padding: 10px 22px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    margin: 30px 0;
+    display: inline-block;
+  }
+ 
+  .nav-back:hover {
+    background: rgba(91,138,181,0.08);
+    border-color: var(--blue-light);
+    color: var(--paper);
+  }
+ 
+  /* Scroll top */
+  .scroll-top {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 42px; height: 42px;
+    background: rgba(46,84,128,0.15);
+    border: 1px solid rgba(91,138,181,0.25);
+    color: var(--blue-pale);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+ 
+  .scroll-top.vis { opacity: 1; pointer-events: all; }
+  .scroll-top:hover { background: rgba(46,84,128,0.3); color: var(--paper); }
+ 
+  /* Animations */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+ 
+  @media (max-width: 580px) {
+    .page { padding: 28px 20px; }
+    .page::before { display: none; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="atmosphere"></div>
+<div class="progress" id="progress"></div>
+ 
+<!-- ═══ CAPA ═══ -->
+<div id="cover">
+  <p class="cover-label">Uma história de vida</p>
+  <h1 class="cover-title">O Menino que<br><em>Aprendeu a Respirar</em></h1>
+  <p class="cover-subtitle">crescimento, amor e o peso de ser o próprio cobrador</p>
+  <div class="cover-line"></div>
+  <p class="cover-quote">
+    Alguns carregam o peso do mundo nas costas<br>
+    desde antes de saber o nome disso.<br>
+    Esta é a história de um que aprendeu,<br>
+    por fim, a pousar.
+  </p>
+  <button class="btn-start" onclick="showTOC()"><span>Começar a Leitura</span></button>
+</div>
+ 
+<!-- ═══ SUMÁRIO ═══ -->
+<div id="toc">
+  <button class="nav-back" onclick="showCover()">← Voltar</button>
+  <div class="toc-header">
+    <h2>Sumário</h2>
+    <p>doze capítulos de uma vida real</p>
+  </div>
+  <ul class="toc-list">
+    <li class="toc-item" onclick="openChapter(0)">
+      <span class="toc-num">Prólogo</span>
+      <span class="toc-name">O Menino que Se Cobrava</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(1)">
+      <span class="toc-num">Capítulo I</span>
+      <span class="toc-name">O Que Cresce no Silêncio</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(2)">
+      <span class="toc-num">Capítulo II</span>
+      <span class="toc-name">Os Olhos Castanhos</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(3)">
+      <span class="toc-num">Capítulo III</span>
+      <span class="toc-name">Quando o Mundo Começa a Notar</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(4)">
+      <span class="toc-num">Capítulo IV</span>
+      <span class="toc-name">Aos Poucos</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(5)">
+      <span class="toc-num">Capítulo V</span>
+      <span class="toc-name">Quase</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(6)">
+      <span class="toc-num">Capítulo VI</span>
+      <span class="toc-name">O Pico e a Quebra</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(7)">
+      <span class="toc-num">Capítulo VII</span>
+      <span class="toc-name">O Que Se Perde Quando Se Exige Demais</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(8)">
+      <span class="toc-num">Capítulo VIII</span>
+      <span class="toc-name">O Fundo</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(9)">
+      <span class="toc-num">Capítulo IX</span>
+      <span class="toc-name">Reconstrução</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(10)">
+      <span class="toc-num">Capítulo X</span>
+      <span class="toc-name">O Reencontro</span>
+    </li>
+    <li class="toc-item" onclick="openChapter(11)">
+      <span class="toc-num">Epílogo</span>
+      <span class="toc-name">Respirar</span>
+    </li>
+  </ul>
+</div>
+ 
+<!-- ═══ LIVRO ═══ -->
+<div id="book">
+ 
+<!-- PRÓLOGO -->
+<div class="chapter" id="chapter-0">
+  <div class="chapter-header">
+    <span class="ch-label">Prólogo</span>
+    <h2 class="ch-title">O Menino que Se Cobrava</h2>
+    <p class="ch-sub">antes de tudo isso</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Existe um tipo específico de criança que aprende muito cedo que o mundo responde a esforço. Não a sorte, não a graça fácil das coisas que chegam sem ser chamadas — mas ao esforço. À hora a mais. À repetição. À vontade teimosa de fazer de novo, e de novo, e de novo, até que o erro se torne acerto e o acerto se torne hábito.</p>
+ 
+    <p><strong>Theo Alcântara
+
+    </strong> era esse tipo de criança.</p>
+ 
+    <p>Não porque alguém tivesse dito isso a ele — na verdade, não havia muita gente dizendo muita coisa sobre ele numa direção ou noutra. Era filho do meio numa família de três irmãos, e filhos do meio aprendem depressa a ocupar os espaços que sobram: não o primogênito que carrega as expectativas, não o caçula que recebe as proteções tardias — mas o do meio, que observa os dois e aprende pelo contraste.</p>
+ 
+    <p>O que Theo observou, com aquela atenção silenciosa que seria para sempre uma das suas características mais marcantes, foi que o esforço tinha valor quando os outros não o viam. Quando ninguém estava assistindo, quando não havia plateia, quando a única testemunha do treino era ele mesmo às seis da manhã com o cabelo escuro e comprido colado na testa de suor — era exatamente nessa hora que ele se cobrava mais.</p>
+ 
+    <p>Por quê? Ele não sabia bem. Havia algo dentro dele — não ansiedade, não exatamente, mas parente próxima — que dizia que o que ele era não era suficiente. Que precisava ser mais rápido, mais preciso, mais dedicado. Que havia sempre um centímetro a mais a alcançar antes que pudesse descansar.</p>
+ 
+    <p>Era bonito, Theo — isso era evidente desde cedo, e os olhos castanho-escuros que herdou da avó paterna tinham aquela qualidade de marcante que as pessoas notam sem conseguir explicar por quê. Os cabelos compridos e lisos que ele nunca quis cortar, a despeito dos comentários, caíam sobre a testa com uma naturalidade que não era cultivada mas era inegável. Havia algo no jeito como ele se movia — com uma calma que não era indiferença mas era muito consciente de si mesma — que as pessoas ao redor costumavam notar antes que ele abrisse a boca.</p>
+ 
+    <p>Mas isso era superfície, e Theo vivia muito abaixo da superfície.</p>
+ 
+    <p>Por baixo havia o menino que refazia a mesma sequência trinta vezes até que saísse sem erro. Que dormia tarde repassando o que poderia ter feito melhor. Que sentia uma agonia física quando errava alguma coisa que achava que devia ter acertado — e que, em nenhuma das vezes que isso aconteceu, deixou que alguém soubesse.</p>
+ 
+    <div class="hl">
+      <p>Essa é a história de como esse menino cresceu, se destacou, quase se perdeu, e aprendeu — lentamente, teimosamente, com toda a resistência que era natural nele — a colocar o peso no chão.</p>
+    </div>
+ 
+    <p>É também a história de uma garota de olhos castanhos e cabelos escuros que foi, sem saber, a pessoa que mais o ensinou sobre isso.</p>
+ 
+    <p>Mas estamos adiantando. Toda história precisa começar pelo começo.</p>
+ 
+    <p>O começo de Theo Alcântara
+         é uma quadra esportiva numa escola pública de uma cidade média, às seis e quarenta da manhã, com ninguém assistindo, e um menino de doze anos que está praticando o mesmo movimento pela vigésima segunda vez porque na vigésima e uma não ficou bom.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" disabled>← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(1)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP I -->
+<div class="chapter" id="chapter-1">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo I</span>
+    <h2 class="ch-title">O Que Cresce no Silêncio</h2>
+    <p class="ch-sub">dos doze aos dezesseis anos</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>A história de qualquer talento começa muito antes do momento em que ele fica visível para os outros. Por baixo de cada destaque, de cada conquista que as pessoas veem e dizem <em>"nossa, esse menino tem um dom"</em>, existe um acúmulo de horas que ninguém viu. De repetições. De madrugadas. De erros que foram corrigidos em silêncio antes que alguém pudesse presenciar.</p>
+ 
+    <p>Para Theo, o talento era a música.</p>
+ 
+    <p>Começou aos onze anos, quase por acidente — um violão velho da família estava encostado num canto da sala, e um dia ele o pegou e ficou uma tarde inteira tentando descobrir como fazer sons diferentes saírem daquilo. Não foi bonito no começo. Foi ruim, na verdade, com aquela sonoridade arranhada de quem não sabe ainda o que está fazendo. Mas havia algo que prendeu Theo diferente de qualquer outra coisa que havia prendido antes: havia uma linguagem naquilo. Uma forma de dizer coisas que as palavras não conseguiam.</p>
+ 
+    <p>E Theo tinha muitas coisas que as palavras não conseguiam.</p>
+ 
+    <p>Ele era o tipo de pessoa que sentia tudo em profundidade mas expressava em superfície. Os amigos sabiam quando ele estava bem — quando ria com aquele humor seco que era inegavelmente dele, quando fazia a piada no momento certo, quando chegava num cômodo e a energia ficava um pouco melhor. Mas não sabiam quando ele não estava. Não sabiam sobre a cobrança, sobre o padrão impossível que ele colocava sobre si mesmo, sobre as noites em que ficava olhando para o teto catalogando tudo que havia feito de errado naquele dia.</p>
+ 
+    <p>No violão, ele era honesto de uma forma que não conseguia ser em voz alta.</p>
+ 
+    <p>Aos doze, já tocava o básico. Aos treze, o intermediário. Aos quatorze, estava compondo — coisas simples, estruturalmente cruas, mas com uma qualidade emocional que o professor de música da escola notou num dia de aula em que Theo estava tocando achando que ninguém estava prestando atenção.</p>
+ 
+    <div class="dial">— Você fez isso? — o professor perguntou, parado na porta da sala de música.</div>
+ 
+    <p>Theo parou. Aquele reflexo defensivo que ele havia desenvolvido — a postura de quem está prestes a minimizar alguma coisa antes que alguém o faça primeiro.</p>
+ 
+    <div class="dial">— É uma coisa que tava tentando — disse ele, neutro.</div>
+ 
+    <div class="dial">— Não é uma coisa que você tava tentando — disse o professor, com uma qualidade direta que Theo respeitou imediatamente. — É uma composição. Com estrutura e intenção. — Pausa. — Você tem noção do que está fazendo?</div>
+ 
+    <p>A resposta honesta era: sim e não. Tinha noção do que sentia quando tocava. Não tinha noção de como isso se chamava no mundo dos outros.</p>
+ 
+    <p>O professor o inscreveu numa competição regional de música jovem sem perguntar muito.</p>
+ 
+    <p>Theo ficou em segundo lugar. Não porque a composição fosse inferior — o júri disse depois que era a melhor do lote — mas porque a performance havia sido tensa demais, com aquela rigidez de alguém que está tão preocupado em não errar que esquece de deixar a música respirar.</p>
+ 
+    <p>Ele ficou sabendo do comentário do júri e passou as três semanas seguintes praticando especificamente a parte de respirar.</p>
+ 
+    <div class="hl">
+      <p>Era assim com Theo: ele não se conformava com o segundo lugar, mas também não se angustiava de forma destrutiva. Convertia a frustração em trabalho — o que era ao mesmo tempo sua maior força e o germe do que um dia quase o destruiria.</p>
+    </div>
+ 
+    <p>Nos anos seguintes, ele cresceu — não apenas em altura e nos ombros que foram ficando mais largos gradualmente, mas na música e no entendimento que tinha dela. Compunha com mais facilidade. Tocava com menos rigidez. Havia descoberto que a música ficava melhor quando ele parava de tentar controlá-la completamente, e essa descoberta era bonita mas também irritante, porque ia contra tudo que a cobrança interna dizia.</p>
+ 
+    <p>Aos dezesseis, era o melhor instrumentista da cidade no seu nível de idade. Isso era um fato verificável, não vaidade. Havia competições e resultados e o tipo de reconhecimento que acontece quando você está muito acima do parâmetro local — as pessoas param de comparar você com os outros e começam a comparar você com você mesmo.</p>
+ 
+    <p>E nessa dinâmica, Theo era um cobrador implacável.</p>
+ 
+    <p>Havia também, aos dezesseis, uma outra coisa nova: as pessoas — especialmente certas pessoas — haviam começado a notar. Não apenas a música. Ele.</p>
+ 
+    <p>Havia uma garota na turma do terceiro ano que dava jeito de passar pelo corredor onde ele ficava no intervalo. Havia uma colega de música que mandava mensagens com frequência crescente sobre assuntos que ficavam progressivamente menos relacionados à música. Havia, de forma geral, uma atenção que ele recebia e que processava com uma espécie de desconcerto gentil — não indesejável, não exatamente, mas também nunca capaz de tocar no lugar onde as coisas realmente pousavam nele.</p>
+ 
+    <p>Porque nesse lugar havia espaço para apenas uma cara de rosto específico.</p>
+ 
+    <p>E esse rosto tinha olhos castanhos.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(0)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(2)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP II -->
+<div class="chapter" id="chapter-2">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo II</span>
+    <h2 class="ch-title">Os Olhos Castanhos</h2>
+    <p class="ch-sub">como algumas coisas chegam sem pedir licença</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Ele a conheceu num ensaio de banda que ele não queria ter ido.</p>
+ 
+    <p>Era uma banda da escola — coisa informal, sem pretensão, montada por um amigo que precisava de um violonista e que havia convencido Theo com o argumento de que seria <em>"só uma tarde, duas horas no máximo, sem compromisso"</em>. O "sem compromisso" durou até Theo chegar e ver que havia uma vocalista nova que ele não conhecia, que estava chegando ao mesmo tempo que ele pela entrada lateral do auditório com uma mochila no ombro e as partituras num papel amassado na mão.</p>
+ 
+    <p><strong>Lara.</strong> Esse era o nome dela — ele soube depois, não naquele primeiro momento. Naquele primeiro momento só havia os olhos castanhos que viraram para ele quando as portas abriram ao mesmo tempo, e havia neles aquela qualidade específica de olhos escuros que guardam mais do que mostram — fundos, com aquele brilho que não é afetação mas é simplesmente o reflexo de uma inteligência que está constantemente processando.</p>
+ 
+    <p>Os cabelos escuros, lisos, que caíam sobre os ombros com a despreocupação de alguém que não pensou muito neles naquela manhã. A expressão levemente avaliativa de quem está calibrando uma situação nova.</p>
+ 
+    <div class="dial">— Você é o violonista? — ela disse.</div>
+ 
+    <div class="dial">— Aparentemente — disse Theo, com o tom seco que era o dele.</div>
+ 
+    <p>Ela levantou uma sobrancelha — não de irritação, mas do tipo que avalia e registra — e entrou na sala.</p>
+ 
+    <p>O ensaio foi razoável. Lara cantava bem — não de forma espetacular, não do jeito que as vozes espetaculares costumam ser, com aquela grandiosidade óbvia. Era uma voz que você ouvia e demorava um momento para entender o quanto era boa, porque tinha uma honestidade dentro que ficava mais clara a cada nota. E ela se movia no espaço com uma segurança que era diferente de performance — era simplesmente a segurança de alguém que sabe onde está e não precisa que isso seja validado.</p>
+ 
+    <p>Theo observou isso com aquela atenção que era a sua — não ostensivamente, não de forma que alguém pudesse perceber. Mas notou.</p>
+ 
+    <p>Notou quando ela errou uma entrada e não fez aquela coisa que a maioria das pessoas faz — não ria nervosamente, não minimizava, não esperava que alguém dissesse que estava tudo bem. Apenas disse <em>"de novo"</em> e recomeçou, com a concentração inteira na próxima tentativa.</p>
+ 
+    <p>Havia naquilo um eco de algo que Theo reconhecia em si mesmo, e o reconhecimento foi desconfortavelmente nítido.</p>
+ 
+    <p>No final do ensaio, todos estavam empacotando as coisas e saindo em grupos, e Theo estava ajustando o violão no case quando ela chegou até ele e disse, com uma diretividade que ele já estava aprendendo a ser o jeito dela:</p>
+ 
+    <div class="dial">— A progressão no segundo verso. Você mudou a harmonia no meio.</div>
+ 
+    <div class="dial">— Mudei — ele disse. — A original ficava estranha com a melodia que você usou.</div>
+ 
+    <div class="dial">— Ficava. — Uma pausa breve. — Ficou melhor.</div>
+ 
+    <p>Não foi obrigado, não foi efusivo. Era uma observação técnica dita de forma factual. E havia naquilo — naquela economia de elogio que tornava o elogio mais valioso — algo que Theo achou mais honesto do que a maioria das coisas que as pessoas disseram sobre sua música.</p>
+ 
+    <div class="dial">— Você canta desde quando? — ele perguntou.</div>
+ 
+    <div class="dial">— Sempre — disse ela, como se fosse óbvio. — E você toca desde quando?</div>
+ 
+    <div class="dial">— Sempre — disse ele, da mesma forma.</div>
+ 
+    <p>Ela olhou para ele por um momento com aqueles olhos castanhos que tinha o jeito de ver mais do que o visível. E então pegou a mochila e foi embora, sem mais nada, e Theo ficou parado por um segundo com o violão no ombro e uma sensação que não soube nomear mas que era nova.</p>
+ 
+    <div class="hl">
+      <p>Era como quando você ouve uma progressão harmônica que não esperava — aquela coisa que vai para o lugar errado e chega no lugar certo, e o seu sistema nervoso reage antes que o cérebro entenda por quê.</p>
+    </div>
+ 
+    <p>Nos meses seguintes, os ensaios continuaram — o amigo havia decidido que a banda era uma coisa séria agora — e Theo foi a todos. Ele tentou, por um período, ser honesto consigo mesmo sobre por que ia a todos. O honesto era: em parte pela música, que havia ficado interessante. Em parte pela Lara.</p>
+ 
+    <p>Eles foram construindo o que se constrói quando duas pessoas passam tempo juntas num espaço compartilhado: uma espécie de linguagem própria, feita de referências e padrões que só eles entendiam completamente. Uma piada específica sobre o baixista que chegava sempre atrasado. Uma forma de trocar olhares quando alguém dizia algo que era simultaneamente idiota e inevitável. A descoberta, gradual e ligeiramente desconcertante para Theo, de que havia uma pessoa com quem ele poderia ser completamente ele mesmo — sem o filtro, sem a armadura do humor defensivo, sem a necessidade de parecer que estava bem quando não estava.</p>
+ 
+    <p>Lara era o tipo de pessoa que perguntava de verdade como você estava. E que ficava quieta se a resposta levasse tempo, sem preencher o silêncio com conforto genérico.</p>
+ 
+    <p>E Theo, que havia passado a vida inteira respondendo <em>"tô bem"</em> com a eficiência de um reflexo condicionado, descobriu que com ela às vezes dizia coisas diferentes.</p>
+ 
+    <p>Outras pessoas continuavam notando Theo. A garota do terceiro ano havia se tornado mais direta nas intenções. Duas colegas novas na banda. Um par de mensagens de uma conhecida do bairro que eram inequívocas na interpretação. Ele era gentil com todas — era cavalheiriesco por natureza, e a ideia de ser rude com alguém que estava sendo vulnerável o incomodava visceralmente — mas havia algo que simplesmente não conectava.</p>
+ 
+    <p>Havia apenas um par de olhos castanhos que conectava.</p>
+ 
+    <p>E Theo, que era inteligente emocionalmente o suficiente para saber o que estava acontecendo e teimoso o suficiente para não fazer nada com essa informação ainda, passava os ensaios tocando as melhores progressões harmônicas da vida para uma vocalista que cantava como se soubesse o que estava dentro das notas.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(1)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(3)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP III -->
+<div class="chapter" id="chapter-3">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo III</span>
+    <h2 class="ch-title">Quando o Mundo Começa a Notar</h2>
+    <p class="ch-sub">aos dezessete, a primeira grande vitória</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>O Festival Nacional de Música Jovem tinha a reputação de ser o tipo de competição que transforma o horizonte de quem participa. Não porque desse dinheiro — o prêmio era simbólico — mas porque havia pessoas certas na plateia, e no mundo da música, pessoas certas na plateia eram o tipo de recurso que nenhum valor monetário podia substituir.</p>
+ 
+    <p>O professor de Theo o inscreveu com a mesma naturalidade com que havia feito na competição regional anos antes. A diferença era que desta vez havia uma composição que era diferente de tudo que Theo havia feito antes — mais longa, mais complexa, com camadas que levavam dois ou três ouvis para se revelarem completamente.</p>
+ 
+    <p>Havia sido composta numa noite em que ele e Lara haviam ficado na escola depois do ensaio, falando sobre coisas que ficavam cada vez menos relacionadas à banda e cada vez mais relacionadas ao que estava por baixo de tudo — às histórias de infância, às cobranças, aos medos que às vezes acordavam às três da manhã. Ela havia dito alguma coisa — ele não se lembrava mais exatamente o quê, apenas o jeito como havia soado, aquela honestidade dela que não pedia permissão — e ele havia chegado em casa e tocado por três horas sem parar, e a composição havia saído quase inteira naquela noite.</p>
+ 
+    <p>Ele nunca disse a ela que a composição era sobre aquela conversa.</p>
+ 
+    <p>No festival, Theo subiu ao palco com o violão e a composição e tocou da forma que o júri havia dito que precisava: deixando respirar. Não controlando cada nota como se o erro fosse fatal, mas confiando — aquela confiança que havia levado cinco anos para aprender — que o que ele havia colocado dentro da música estava lá, e que ela sabia se comunicar sem que ele a segurasse com tanta força.</p>
+ 
+    <p>Ficou em silêncio por talvez três segundos depois que a última nota foi embora.</p>
+ 
+    <p>E então o auditório fez o som que as plateias fazem quando alguma coisa as pegou desprevenidas — não os aplausos do protocolo, mas aquele tipo de reação que começa espalhado e vai se organizando.</p>
+ 
+    <p>Primeiro lugar.</p>
+ 
+    <p>A notícia chegou de volta à cidade com a velocidade específica das boas notícias — que é mais rápida que as más, mas menos duradoura, o que é uma das injustiças menores da existência. O professor ficou emocionado de um jeito que o constrangeu visivelmente. Os colegas foram efusivos. A família ficou orgulhosa de um jeito que Theo recebeu com aquele nó no peito que é o lugar onde a emoção fica quando você não está pronto para deixar ela aparecer no rosto.</p>
+ 
+    <p>Lara mandou uma mensagem.</p>
+ 
+    <p>Não foi efusiva — não era o jeito dela. Era curta, direta, e por isso exatamente pesava mais do que qualquer elogio elaborado:</p>
+ 
+    <div class="dial">— Eu sabia que era você. Parabéns.</div>
+ 
+    <p>Theo ficou olhando para essa mensagem por um tempo desproporcional ao seu comprimento.</p>
+ 
+    <p>Respondeu: <em>"Obrigado."</em></p>
+ 
+    <p>Ficou por vinte minutos pensando em mais coisas para dizer e não mandou nenhuma.</p>
+ 
+    <div class="hl">
+      <p>Havia naquele "eu sabia que era você" alguma coisa que ele queria entender completamente. Não o elogio — mas o "era você". Como se houvesse algo naquilo que era reconhecivelmente dele, e ela havia reconhecido, e isso era diferente de ser apenas bom.</p>
+    </div>
+ 
+    <p>Nos meses seguintes à vitória no festival, outras coisas chegaram — convites, propostas, um produtor que havia estado na plateia e que mandou um e-mail pelo professor. Theo tinha dezessete anos e de repente havia uma trajetória à frente que parecia ter forma, que parecia ter direção.</p>
+ 
+    <p>Era o que ele havia trabalhado para construir desde os doze anos no violão velho da família.</p>
+ 
+    <p>E ainda assim, às vezes — nas noites em que a cobrança voltava, quando ele ficava deitado no escuro com o cérebro em loop sobre o que poderia ser melhor, mais consistente, mais sólido — o que ele pensava não era no primeiro lugar no festival.</p>
+ 
+    <p>Era em olhos castanhos e numa conversa que havia durado até a meia-noite sobre coisas que importavam de verdade.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(2)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(4)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP IV -->
+<div class="chapter" id="chapter-4">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo IV</span>
+    <h2 class="ch-title">Aos Poucos</h2>
+    <p class="ch-sub">tudo que cresce devagar cresce com raiz funda</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Se você pedisse para Theo descrever o que havia entre ele e Lara durante aquele período, ele teria dificuldade. Não porque não soubesse — sabia, com uma clareza que era às vezes desconfortável — mas porque não havia palavras que dessem conta sem simplificar demais ou complicar o que era essencialmente simples.</p>
+ 
+    <p>Eles eram próximos. Próximos da forma que acontece quando duas pessoas se escolhem de forma contínua, não num gesto dramático mas numa série de pequenas escolhas: sentar um ao lado do outro, ficar depois quando os outros foram, falar sobre as coisas de verdade em vez das versões socialmente adequadas delas.</p>
+ 
+    <p>Havia, nessa proximidade, uma tensão que nenhum dos dois nomeava. Não porque não a sentissem — os dois sentiam, Theo estava razoavelmente certo disso — mas porque nomear mudaria a natureza do que havia entre eles, e o que havia entre eles funcionava tão bem que perturbá-lo com palavras parecia um risco desnecessário.</p>
+ 
+    <p>Era também — sendo honesto — uma forma de covardia. E Theo sabia disso.</p>
+ 
+    <p>A covardia tinha a forma de teimosia, que era o disfarce que ele usava para o medo: a ideia de que não precisava dizer nada ainda, que havia tempo, que o momento certo chegaria sozinho. Que era mais seguro manter o que havia do que arriscar o que poderia existir.</p>
+ 
+    <p>Havia, enquanto isso, outras pessoas que não tinham o mesmo problema com palavras.</p>
+ 
+    <p>Uma colega nova que havia entrado na escola no segundo semestre — Carolina, de voz alta e presença ocupadora de espaço — havia decidido que Theo era interessante e havia comunicado isso de formas progressivamente menos sutis. Era bonita, era simpática, era o tipo de pessoa que facilitava as coisas. Theo foi gentil, como sempre era, e isso Carolina interpretou — como as pessoas gentis frequentemente são mal-interpretadas — como abertura.</p>
+ 
+    <div class="dial">— Você vai na festa de sábado? — ela perguntou certo dia no corredor.</div>
+ 
+    <div class="dial">— Não sei ainda — disse ele.</div>
+ 
+    <div class="dial">— Vai — disse ela, com um sorriso que era explícito na intenção. — Fica melhor se você for.</div>
+ 
+    <p>Lara estava no final do corredor e ouviu isso. Theo sabia que havia ouvido porque havia um momento de pausa imperceptível no jeito como ela estava folheando o caderno, um micro-segundo de atenção desviada. E então ela virou a página e continuou como se nada.</p>
+ 
+    <p>Naquela tarde, no ensaio, havia algo diferente no jeito de Lara — não dramático, não óbvio, mas Theo notava os detalhes dela com a precisão de quem havia estado observando por meses. Havia um milímetro a mais de distância. Uma forma de focar na partitura que era ligeiramente mais intensa do que o necessário.</p>
+ 
+    <p>Depois do ensaio, quando estavam saindo, ele caiu ao lado dela no corredor.</p>
+ 
+    <div class="dial">— Você tá bem?</div>
+ 
+    <div class="dial">— Tô — ela disse, com o tom neutro que era o dela quando não queria dar muita informação.</div>
+ 
+    <div class="dial">— Lara.</div>
+ 
+    <p>Ela parou. Virou levemente o rosto para ele, e havia nos olhos castanhos algo que era rápido demais para ele classificar antes que ela voltasse à expressão usual.</p>
+ 
+    <div class="dial">— Vai na festa de sábado? — ela perguntou.</div>
+ 
+    <div class="dial">— Não — disse ele, sem pensar muito. — Não tenho muito interesse.</div>
+ 
+    <p>Ela ficou quieta por um segundo.</p>
+ 
+    <div class="dial">— A Carolina vai ficar desapontada — disse ela, com uma leveza que tinha alguma coisa amarga por baixo.</div>
+ 
+    <div class="dial">— Provavelmente — disse ele. — Mas eu não sou responsável pelo que a Carolina espera sem que eu tenha prometido nada.</div>
+ 
+    <p>Lara virou completamente para olhá-lo agora, com aquela avaliação nos olhos.</p>
+ 
+    <div class="dial">— Isso foi mais direto do que você costuma ser.</div>
+ 
+    <div class="dial">— Estou praticando — disse ele, e havia no tom alguma coisa diferente do humor seco usual, algo com mais peso.</div>
+ 
+    <div class="hl">
+      <p>E eles ficaram olhando um para o outro por um momento que era daqueles momentos onde uma coisa pode ou não ser dita — onde as condições estão todas presentes e só falta a coragem de atravessar o último centímetro.</p>
+    </div>
+ 
+    <p>E então o sino da escola tocou — final do contra-turno, corredores enchendo — e o momento passou como passam, sem aviso e sem retorno imediato.</p>
+ 
+    <p>Mas havia ficado entre eles, aquele momento. Como fica.</p>
+ 
+    <p>Nas semanas seguintes, eles ficaram mais próximos ainda — se é que era possível. Estudavam juntos com frequência. Theo havia começado a trabalhar nas composições para o produtor que havia entrado em contato, e Lara era a única pessoa para quem ele tocava os rascunhos. Não porque pedisse opinião — pedia, quando queria perspectiva técnica — mas porque havia algo em tocar para ela que era diferente de tocar para qualquer outra pessoa ou para ninguém.</p>
+ 
+    <p>Quando ela estava ouvindo, ele não controlava. Deixava ir.</p>
+ 
+    <p>E as melhores composições eram invariavelmente as que ele havia feito pensando nela ouvindo.</p>
+ 
+    <p>Ele sabia o que isso significava. A teimosia o impedia de agir. O medo — vestido de teimosia, como sempre — sussurrava que enquanto não fosse dito, podia ser preservado. Que o que havia entre eles era precioso demais para arriscar.</p>
+ 
+    <p>E assim, mais alguns meses passaram naquele estado suspenso entre o que era e o que poderia ser, com toda aquela tensão vivendo nos centímetros entre eles e nas progressões harmônicas que ele escrevia e que ela ouvia e que nenhum dos dois chamava pelo nome.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(3)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(5)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP V -->
+<div class="chapter" id="chapter-5">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo V</span>
+    <h2 class="ch-title">Quase</h2>
+    <p class="ch-sub">e a palavra que não foi dita a tempo</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Havia um parque na cidade — daqueles parques de cidade média que têm uma pracinha com lago artificial e bancos de madeira e uma árvore grande no centro que tem a idade da cidade — onde Theo e Lara haviam desenvolvido o hábito de ir nas tardes de quinta-feira. Não por razão nenhuma específica; havia começado uma vez depois de um ensaio que terminou cedo, e havia continuado porque os dois tinham aparecido na quinta seguinte sem combinar.</p>
+ 
+    <p>Numa quinta de outubro — com aquele céu de fim de tarde que tem cores que parecem exageradas mas são reais — eles estavam no banco perto da árvore grande, e Lara havia dito alguma coisa sobre o ano seguinte, sobre os planos, sobre faculdade e o que vinha depois, com aquela qualidade de quem está pensando alto sem filtro.</p>
+ 
+    <div class="dial">— Você vai embora, né? — disse ela, sem muita entonação específica. — Se as coisas com o produtor andarem, você vai pra capital.</div>
+ 
+    <div class="dial">— Provavelmente — disse Theo, com a honestidade que ela sempre conseguia puxar dele. — Você?</div>
+ 
+    <div class="dial">— Jornalismo. Aqui ou em outra cidade, ainda tô decidindo.</div>
+ 
+    <p>Silêncio. O lago artificial refletia o céu laranja de forma levemente distorcida.</p>
+ 
+    <div class="dial">— Vai ser diferente — disse ela.</div>
+ 
+    <div class="dial">— Vai — disse ele. — Não precisa ser ruim.</div>
+ 
+    <div class="dial">— Eu não disse que era ruim. Disse que era diferente.</div>
+ 
+    <p>Ela virou o rosto para ele, e no ângulo específico da luz de fim de tarde os olhos castanhos tinham uma qualidade de âmbar, de algo que guardava o calor do sol. E havia naquele olhar — que ele havia aprendido a ler melhor do que qualquer partitura — algo que não era a versão contida habitual dela. Havia algo aberto, uma fissurazinha no controle que ela geralmente mantinha.</p>
+ 
+    <div class="dial">— Theo — ela disse.</div>
+ 
+    <div class="dial">— Lara.</div>
+ 
+    <div class="dial">— Eu... — ela começou, e a palavra ficou suspensa. Aquele tipo de início que pode ir para qualquer lugar.</div>
+ 
+    <p>Theo, que havia passado meses praticando ser mais direto e havia fracassado consistentemente nessa prática, fez uma escolha naquele momento: virou o corpo para ela, o suficiente para que ficasse claro que estava completamente presente e completamente disponível para onde quer que a frase fosse.</p>
+ 
+    <p>Ela o olhou. Ele a olhou.</p>
+ 
+    <p>E havia entre eles toda aquela construção — meses de ensaios e parques de quinta e composições que eram sobre ela e conversas de meia-noite e o corredor e o sino que tocou — e era pesada e boa ao mesmo tempo, aquela construção, e estava toda presente naquele segundo.</p>
+ 
+    <div class="dial">— Eu acho que vou sentir sua falta — disse ela, finalmente. Não o que havia começado a dizer — ou talvez sim, talvez fosse exatamente o que queria dizer e havia escolhido a versão que era verdade mas era também mais segura.</div>
+ 
+    <p>Theo ficou quieto por um momento. E então, com a impulsividade que era sua — não a impulsividade destrutiva, mas aquela que às vezes fazia ele falar sem filtro no momento errado — disse:</p>
+ 
+    <div class="dial">— Eu não vou embora de um jeito que mude isso.</div>
+ 
+    <p>Ela piscou. Uma vez.</p>
+ 
+    <div class="dial">— O que você quis dizer com isso?</div>
+ 
+    <p>E Theo — que havia acabado de dizer a coisa mais perto de uma declaração que havia dito em meses — recuou. A teimosia, ou o medo com cara de teimosia, ou simplesmente o pavor genuíno de estragar o que havia entre eles, fechou a porta que havia aberto.</p>
+ 
+    <div class="dial">— Quis dizer que você ainda vai me ouvir tocar mesmo que seja por áudio — disse ele, com o humor seco que era o escudo. — A tecnologia é a favor de nós.</div>
+ 
+    <p>Ela o olhou por um segundo que era avaliativo de uma forma específica — a avaliação de alguém que ouviu as duas versões da frase e está decidindo qual acreditar.</p>
+ 
+    <p>Escolheu não decidir.</p>
+ 
+    <div class="dial">— Tá bom — disse ela, voltando o rosto para o lago.</div>
+ 
+    <div class="hl">
+      <p>E aquele foi o momento. O momento onde uma coisa poderia ter sido dita e não foi, e o espaço que ela deixou foi grande demais para não mudar alguma coisa na dinâmica, mesmo que nenhum dos dois nomeasse o que havia mudado.</p>
+    </div>
+ 
+    <p>Nas semanas seguintes, havia algo levemente diferente — não frio, não distante, mas com uma camada a mais de cuidado de ambos os lados, como duas pessoas que quase tocaram em alguma coisa e recuaram e estão agora navegando ao redor dela com uma atenção que é, ela mesma, uma forma de reconhecimento.</p>
+ 
+    <p>E então chegou dezembro, e o produtor confirmou o contrato, e Theo começou a preparar a mudança para a capital, e as coisas aceleraram da forma que as coisas aceleram quando uma transição real se aproxima.</p>
+ 
+    <p>E numa das últimas noites antes de ele ir, houve uma festa de despedida pequena, e no final da festa Lara e Theo ficaram os últimos dois acordados, sentados na varanda, e houve um momento — mais um daqueles momentos onde tudo estava presente — e Theo abriu a boca.</p>
+ 
+    <p>E o telefone dela tocou. Era a mãe. Era tarde. Ela precisava ir.</p>
+ 
+    <p>Ele a abraçou na despedida com a força de alguém que está tentando guardar alguma coisa no músculo.</p>
+ 
+    <div class="dial">— Boa sorte — ela disse, com a voz levemente diferente da habitual.</div>
+ 
+    <div class="dial">— Obrigado — ele disse. — Boa sorte pra você também.</div>
+ 
+    <p>E ela foi embora pelo portão, e ele ficou parado vendo a rua vazia depois que ela dobrou a esquina, e sentiu com uma nitidez física que havia deixado alguma coisa importante para trás.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(4)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(6)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP VI -->
+<div class="chapter" id="chapter-6">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo VI</span>
+    <h2 class="ch-title">O Pico e a Quebra</h2>
+    <p class="ch-sub">a capital, o crescimento, e o preço</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>A capital era barulhenta de um jeito que Theo levou tempo para aprender a habitar.</p>
+ 
+    <p>Não o barulho literal — embora esse também fosse real, uma constante de buzinas e construção e vida acontecendo em dez andares ao mesmo tempo. Era o barulho da velocidade, da quantidade de coisa acontecendo por metro quadrado de existência. Na cidade de onde vinha, havia espaço entre os acontecimentos. Aqui, os acontecimentos se empilhavam.</p>
+ 
+    <p>O estúdio onde trabalhou nos primeiros meses era pequeno e cheirava a café e cabeamento velho. O produtor — um homem de quarenta e poucos anos com a paciência específica de quem havia visto muitos talentos jovens chegarem com expectativas e a disposição de trabalhar esses talentos até que ficassem ou fossem embora — foi direto na primeira reunião:</p>
+ 
+    <div class="dial">— Você é bom. Provavelmente sabe disso. O problema de quem sabe que é bom é que às vezes faz isso trabalhar contra eles. — Pausa. — Não faz isso.</div>
+ 
+    <p>Theo não fez. Ou tentou não fazer.</p>
+ 
+    <p>O primeiro ano na capital foi de trabalho denso e crescimento real. Ele compôs, gravou demos, colaborou com outros músicos, ouviu críticas que eram às vezes duras e sempre úteis. Aprendeu que o padrão que havia carregado consigo — aquela cobrança de doze anos atrás na quadra esportiva — tinha mais valor aqui do que havia tido em qualquer outro lugar. A capital não perdoava mediocridade, mas reconhecia esforço genuíno.</p>
+ 
+    <p>Havia também — porque a vida não simplifica quando muda de endereço — outras dimensões. Pessoas novas. Um círculo que era diferente de qualquer círculo que havia habitado antes. E dentro desse círculo, inevitavelmente, atenção.</p>
+ 
+    <p>Uma cantora que estava no mesmo estúdio por dois meses — talentosa, charmosa, com a autoconfiança específica de quem já havia navegado a capital por alguns anos — havia deixado claro o interesse. Theo havia saído com ela algumas vezes. Havia algo ali — compatibilidade musical, conversas que funcionavam, a facilidade de estar com alguém que entendia o mundo em que ele estava operando.</p>
+ 
+    <p>Mas havia também, sempre, aquela coisa que não fechava. Aquele espaço onde deveria haver algo que não havia. E ele sabia o nome desse espaço.</p>
+ 
+    <p>Com Lara, a comunicação havia ficado espaçada — não rompida, mas diluída pela distância e pelo ritmo de duas vidas seguindo em direções diferentes. Mensagens ocasionais. Uma ligação aqui e ali. Ela havia entrado na faculdade de jornalismo na capital também, o que ele soube por um post nas redes e não por ela diretamente, e esse específico não-dito pesou de um jeito que ele não soube bem processar.</p>
+ 
+    <p>O segundo ano trouxe o primeiro grande reconhecimento real: uma composição que ele havia escrito e que um artista consolidado havia gravado teve circulação ampla, e o crédito de compositora levou o nome de Theo Alcântara
+         a lugares onde não havia chegado antes. Eram ligações do tipo que você lê antes de dormir e não consegue dormir depois. Eram oportunidades que tinham a qualidade específica de coisas pelas quais você havia trabalhado muito e que chegam tão rápido quando chegam que parece que chegaram de repente, mesmo que você saiba que não foi assim.</p>
+ 
+    <p>E foi exatamente aí — no pico, quando as coisas estavam mais visíveis e mais promissoras do que haviam estado — que a cobrança virou para dentro de um jeito diferente.</p>
+ 
+    <div class="hl">
+      <p>Porque um pico, Theo descobriu, não é um lugar onde você chega e descansa. É um lugar de onde a única direção óbvia é para baixo, e ficar parado é, em si mesmo, uma forma de cair.</p>
+    </div>
+ 
+    <p>A lógica da cobrança — que havia sido construtiva por anos, que havia construído o talento e a carreira e o reconhecimento — começou a operar de um jeito que a tornava destrutiva. Porque agora não havia mais o "chegar". Havia apenas o "manter". E manter é mais difícil que chegar, porque não tem o momentum do início, não tem a clareza de um objetivo específico.</p>
+ 
+    <p>O que tinha era o padrão de sempre mais o medo de que aquilo que havia construído pudesse ser retirado. E Theo, que havia passado a vida sendo o cobrador de si mesmo, começou a cobrar de um lugar de ansiedade em vez de um lugar de força.</p>
+ 
+    <p>Era sutil no começo. Ficava mais horas no estúdio do que o necessário. Dormia menos. A composição — que havia sempre saído de um lugar de abundância, de um querer dizer alguma coisa — começou a sair de um lugar de pressão, de um ter que dizer alguma coisa.</p>
+ 
+    <p>E a diferença entre as duas sonava diferente. Ele ouvia. E cobrava mais. E o ciclo fechava sobre si mesmo.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(5)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(7)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP VII -->
+<div class="chapter" id="chapter-7">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo VII</span>
+    <h2 class="ch-title">O Que Se Perde Quando Se Exige Demais</h2>
+    <p class="ch-sub">a tentativa de amor e o que ela ensinou</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>A história de amor complicada de Theo tinha o nome de <strong>Renata</strong>.</p>
+ 
+    <p>Ela havia chegado ao círculo dele um ano e meio depois que foi para a capital — produtora de conteúdo, criativa de forma genuína, com aquela energia de quem vive com três projetos em paralelo e prospera nessa densidade. Era diferente de qualquer pessoa que ele havia conhecido antes: direta de um jeito que era às vezes desconcertante e sempre refrescante, com um humor que batia no mesmo lugar que o dele.</p>
+ 
+    <p>Theo havia gostado dela de verdade. Havia algo real ali — não o simulacro de conexão que ele havia tentado com a cantora do estúdio, mas algo que tinha substância, que tinha conversa, que tinha aquelas noites onde o tempo passa sem você notar porque você está genuinamente presente.</p>
+ 
+    <p>O problema foi que Theo entrou no relacionamento trazendo consigo todos os padrões que havia carregado a vida inteira — e os padrões, quando você está num relacionamento real com uma pessoa real, têm consequências reais.</p>
+ 
+    <p>A cobrança que ele fazia de si mesmo começou, sem que ele percebesse, a vazar para o que havia entre eles. Não como cobrar dela — Theo não era esse tipo de pessoa. Era mais sutil: era uma forma de estar presente sem estar completamente presente, porque parte dele estava sempre avaliando a performance, a qualidade, o quanto aquilo estava sendo o que deveria ser.</p>
+ 
+    <p>Havia também — ele precisou ser honesto consigo mesmo sobre isso muito depois — o fantasma.</p>
+ 
+    <p>Não Lara literalmente. Mas o espaço que Lara havia ocupado — aquele lugar onde alguém te conhecia antes de você ser qualquer coisa reconhecível, que te via quando você era apenas você — esse lugar estava vazio de uma forma que nenhum relacionamento novo conseguia preencher, porque preencher não era o que o lugar precisava. O lugar precisava que a coisa certa fosse dita no parque de quinta-feira, e como não foi, ficou lá, ocupando espaço.</p>
+ 
+    <p>Renata notou. Ela era inteligente demais para não notar.</p>
+ 
+    <div class="dial">— Você está aqui mas não está aqui — ela disse, numa noite em que estavam os dois no apartamento dele e a conversa havia chegado num lugar honesto. — E não me refiro a hoje à noite. Me refiro há alguns meses.</div>
+ 
+    <p>Theo ficou quieto, que era a sua resposta quando a coisa dita era verdade e ele precisava de tempo para encontrar o que dizer que também fosse verdade.</p>
+ 
+    <div class="dial">— Eu sei — disse ele, finalmente. — Não é você. Não é alguma coisa que você fez.</div>
+ 
+    <div class="dial">— Sei que não é — disse ela. — Por isso é mais complicado.</div>
+ 
+    <p>E depois:</p>
+ 
+    <div class="dial">— Tem alguém? — ela perguntou, com aquela diretividade que ele havia admirado e que agora ele recebia com a desconfortável consciência de que merecia a pergunta. — Não presente. Mas alguém.</div>
+ 
+    <p>Theo poderia ter negado. Seria fácil — não havia nada concreto para apontar, nenhuma ação que constituísse uma resposta afirmativa clara. Mas havia aprendido, com Lara e sem Lara, que o silêncio tem o mesmo peso que a negação.</p>
+ 
+    <div class="dial">— Tem uma pessoa — disse ele. — Que eu nunca disse o que precisava dizer quando tinha que dizer. E não está aqui, e provavelmente não vai estar, mas deixou um espaço que eu não soube resolver ainda.</div>
+ 
+    <p>Renata ficou quieta por um longo momento. E então disse, com uma calma que era maturidade e também tristeza:</p>
+ 
+    <div class="dial">— Obrigada por ser honesto. Isso é mais do que a maioria das pessoas consegue.</div>
+ 
+    <p>Terminaram naquela noite, com a decência de pessoas que se respeitam mas reconhecem que o que há entre elas não é suficiente para os dois. Não foi dramático. Não houve acusações. Havia apenas aquela tristeza específica de uma coisa que tinha potencial mas não tinha futuro — que era, em si mesma, uma forma de perda legítima.</p>
+ 
+    <div class="hl">
+      <p>Theo passou os dias seguintes ao término naquele estado de luto que não é exatamente sobre a pessoa, mas sobre o que a pessoa revela sobre você — sobre os padrões que você carrega, sobre as coisas que ficaram não ditas há muito tempo, sobre o tipo de presença que você está sendo para si mesmo e para os outros.</p>
+    </div>
+ 
+    <p>E foi nesse estado — que era desconfortável mas honesto — que a cobrança interna, que havia estado operando em modo silencioso há meses, finalmente mostrou o tamanho que havia tomado.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(6)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(8)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP VIII -->
+<div class="chapter" id="chapter-8">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo VIII</span>
+    <h2 class="ch-title">O Fundo</h2>
+    <p class="ch-sub">quando o teto vira o piso</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>O bloqueio criativo chegou sem anunciar.</p>
+ 
+    <p>Isso é o que dizem as pessoas que nunca passaram por um: que é um bloqueio, uma coisa que está lá fora impedindo a entrada. A experiência real é o oposto — não há nada bloqueando de fora. É que por dentro ficou seco. Você vai ao lugar onde as coisas estavam e as coisas não estão mais. Não foi roubado nada. A torneira simplesmente não vai.</p>
+ 
+    <p>Para Theo, que havia feito da capacidade de compor a pedra fundamental da própria identidade desde os onze anos, o bloqueio foi a experiência mais desorientadora que havia vivido. Pior do que qualquer competição perdida, pior do que qualquer crítica, porque as competições e as críticas eram externas e este era interno — era o silêncio onde havia sempre havido voz.</p>
+ 
+    <p>Ele passou semanas tentando forçar. Essa foi a primeira etapa: a cobrança em modo de emergência, como quando você bate no painel de controle para fazer a máquina funcionar. Horas no estúdio que não produziam nada. Rascunhos começados e descartados. Uma sensação crescente de que havia algo fundamentalmente errado — não com a música, mas com ele.</p>
+ 
+    <p>O produtor notou depois de um mês.</p>
+ 
+    <div class="dial">— O que está acontecendo com você? — disse ele, numa reunião onde Theo havia apresentado três demos que eram tecnicamente corretas e completamente vazias.</div>
+ 
+    <div class="dial">— Estou passando por uma fase mais difícil.</div>
+ 
+    <div class="dial">— "Fase difícil" é diferente de estar travado. Isso aqui — o produtor apontou para as demos — não é você. Isso é alguém tentando imitar você sem o material de dentro.</div>
+ 
+    <p>Era a observação mais precisa que alguém havia feito sobre o que estava acontecendo, e por isso doeu de uma forma específica.</p>
+ 
+    <p>Theo voltou para o apartamento naquela tarde e não abriu o violão. Não por disciplina — mas porque havia chegado num lugar onde forçar parecia menos honesto do que simplesmente sentar com o vazio e reconhecer que era real.</p>
+ 
+    <p>Ficou sentado no chão com as costas na parede por um tempo que não soube quanto foi, e deixou chegar tudo que havia estado mantendo à distância por meio do trabalho: o cansaço do padrão de cobrança que havia carregado desde os doze anos. O término com Renata e o que ela havia revelado sobre o espaço que ainda ocupava em si mesmo. A distância de Lara, que havia ficado sem resolução. A solidão específica de uma cidade grande onde você tem sucesso o suficiente para parecer bem mas não tem ninguém que te conhecia antes de você ser alguma coisa.</p>
+ 
+    <div class="hl">
+      <p>Chorou. Não de forma bonita — não da forma que acontece nos filmes onde o choro é catártico e depois a pessoa está bem. Foi o tipo de choro feio que acontece quando você finalmente para de segurar e o corpo aproveita a janela antes que você mude de ideia.</p>
+    </div>
+ 
+    <p>E depois ficou sentado no mesmo lugar por mais tempo, com o silêncio, e percebeu que o silêncio não era vazio da forma que havia parecido. Era o primeiro silêncio real que havia se permitido em meses — anos, talvez — e havia algo dentro dele que era assustador mas também era muito próximo de algo que poderia, se ele deixasse, ser descanso.</p>
+ 
+    <p>Ligou para a mãe naquela noite. Primeira ligação de verdade em semanas — não o "tô bem, trabalhando muito" de praxe, mas uma ligação real onde disse que estava tendo dificuldade. Não disse tudo — ainda havia aquela parede — mas disse o suficiente para que ela ouvisse a diferença.</p>
+ 
+    <div class="dial">— Você sempre foi muito duro consigo mesmo — disse a mãe, com aquela qualidade das mães de dizer a coisa que você sabia mas que precisava ouvir de outra voz. — Desde pequeno. Sua professora de primeira série me disse isso, sabia? Que você refazia a lição de casa até ficar perfeita antes de dormir.</div>
+ 
+    <div class="dial">— Eu não sabia que você sabia disso.</div>
+ 
+    <div class="dial">— Eu sempre soube. — Pausa. — Você precisava, Theo. Esse padrão te trouxe até aqui. Mas agora você cresceu e precisar de uma coisa não significa que ela seja infinitamente saudável. Tem uma hora de pousar.</div>
+ 
+    <p>Ele ficou quieto com essa frase por muito tempo depois de desligar.</p>
+ 
+    <p><em>Tem uma hora de pousar.</em></p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(7)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(9)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP IX -->
+<div class="chapter" id="chapter-9">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo IX</span>
+    <h2 class="ch-title">Reconstrução</h2>
+    <p class="ch-sub">como se começa de novo sem recomeçar do zero</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Reconstrução não é um processo dramático. Não há um momento de virada com música de fundo. É um processo lento, irregular, com dias bons que são seguidos de dias ruins que são seguidos de dias razoáveis — e a única evidência de progresso é que, olhando para trás depois de semanas, o nível médio ficou um pouco mais alto.</p>
+ 
+    <p>Para Theo, começou com coisas pequenas deliberadas.</p>
+ 
+    <p>Parou de ir ao estúdio para trabalhar quando não havia trabalho para fazer. Isso pareceu, no começo, como preguiça ou desistência — a cobrança interna tinha muita coisa a dizer sobre isso. Mas havia aprendido — estava aprendendo — a distinguir entre a voz que cobrava de um lugar de crescimento e a voz que cobrava de um lugar de medo. A segunda não merecia o mesmo crédito que a primeira.</p>
+ 
+    <p>Voltou a tocar por prazer. Não com objetivo, não com produto final em mente. Apenas pegava o violão — o mesmo modelo do original da família, que havia comprado assim que pôde — e ficava tocando coisas sem destino: melodias que iam e voltavam, progressões que não precisavam resolver, sons que eram apenas sons.</p>
+ 
+    <p>Demorou um mês para isso parar de parecer desperdício e começar a parecer necessário.</p>
+ 
+    <p>Foi ao psicólogo pela primeira vez na vida — algo que havia resistido com a resistência específica de quem cresceu num ambiente onde isso não era normalizado, e que cedeu porque havia chegado num ponto onde a alternativa era continuar igual. A terapeuta era uma mulher de uns quarenta anos com a paciência profissional de quem já ouviu muitas variações da mesma história, e havia algo de reconfortante nisso — em ser mais um capítulo numa narrativa conhecida em vez do protagonista de algo único e incompreensível.</p>
+ 
+    <div class="dial">— De onde veio esse padrão de cobrança? — ela perguntou, certa sessão. — Se você tivesse que apontar uma origem.</div>
+ 
+    <p>Theo pensou por um tempo.</p>
+ 
+    <div class="dial">— Não acho que foi um evento — disse ele. — Foi uma hipótese que eu formei muito cedo: que eu precisava produzir para ter valor. Que descanso era um risco. — Pausa. — E como a hipótese funcionou por tanto tempo — produziu resultados reais, me trouxe até aqui — nunca precisei questionar.</div>
+ 
+    <div class="dial">— E agora?</div>
+ 
+    <div class="dial">— Agora não funciona mais. Ou funciona mas com um custo que não consegue mais pagar.</div>
+ 
+    <div class="dial">— Então talvez a hipótese tenha validade condicional — disse ela. — Verdadeira num contexto. Não universal.</div>
+ 
+    <p>Essa ideia — a hipótese de validade condicional — ficou com ele. Era uma forma de honrar o padrão sem ser definido por ele. Era uma forma de dizer: <em>você me trouxe até aqui, e obrigado, e agora preciso de ferramentas diferentes.</em></p>
+ 
+    <p>Com o tempo, as composições voltaram. Não com a intensidade da época mais produtiva — não ainda — mas com uma qualidade diferente. Mais quieta. Mais honesta. Havia menos na armadura técnica e mais no que estava por baixo, e o produtor, quando ouviu os primeiros rascunhos novos, ficou em silêncio por um momento e então disse:</p>
+ 
+    <div class="dial">— Isso. Isso é você.</div>
+ 
+    <div class="hl">
+      <p>E havia algo em ouvir isso que era diferente de todos os elogios anteriores, porque era a confirmação não de que ele havia chegado em algum lugar, mas de que havia voltado para si mesmo. Que o que havia saído era reconhecivelmente dele — não o ele que performava o talento, mas o ele que simplesmente tinha alguma coisa a dizer.</p>
+    </div>
+ 
+    <p>Foi nesse período de reconstrução que ele encontrou Lara.</p>
+ 
+    <p>Não foi planejado. Foi uma dessas coincidências que a cidade grande produz com frequência irritante: num café onde ele havia ido depois de uma sessão longa no estúdio, numa tarde de quarta-feira de um mês sem nome específico, ela estava numa mesa com um notebook aberto e um caderno do lado — a postura de repórter que ele não havia visto nela antes mas reconheceu instantaneamente como dela.</p>
+ 
+    <p>Ela levantou a cabeça quando ele entrou, como se tivesse sentido — e os olhos castanhos encontraram os dele com aquela qualidade de reconhecimento que não precisava de preparação.</p>
+ 
+    <p>Dois anos. Dois anos desde a última vez que estiveram no mesmo cômodo.</p>
+ 
+    <div class="dial">— Oi — disse ela.</div>
+ 
+    <div class="dial">— Oi — disse ele.</div>
+ 
+    <p>E a simplicidade disso — dois anos de distância e vida e uma história não dita e um relacionamento que não havia funcionado e um bloqueio e uma reconstrução, e no final de tudo isso apenas um <em>oi</em> que era completamente suficiente — disse mais do que qualquer quantidade de texto teria dito.</p>
+ 
+    <div class="dial">— Vai sentar? — ela disse, fazendo um gesto para a cadeira do lado.</div>
+ 
+    <p>Ele foi.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(8)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(10)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- CAP X -->
+<div class="chapter" id="chapter-10">
+  <div class="chapter-header">
+    <span class="ch-label">Capítulo X</span>
+    <h2 class="ch-title">O Reencontro</h2>
+    <p class="ch-sub">desta vez sem o sino para interromper</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Eles ficaram no café por três horas.</p>
+ 
+    <p>Não foi uma conversa de recuperação do tempo perdido — o tipo que começa com "então me conta tudo" e vai listando eventos em ordem cronológica. Foi mais natural do que isso, mais parecida com as conversas de quinta-feira no parque: uma coisa levando à outra, o tempo passando sem que nenhum dos dois fosse verificando.</p>
+ 
+    <p>Lara estava no segundo ano de jornalismo, fazendo uma especialização paralela em podcasting, e havia um brilho no jeito como ela falava sobre o trabalho que era familiar — o brilho de alguém que encontrou o lugar onde pode ser completamente ela mesma profissionalmente. Theo reconhecia esse brilho porque sabia como era quando ele próprio o tinha, e porque havia ficado sem ele por algum tempo e sabia o quanto pesava a ausência.</p>
+ 
+    <p>Ele contou sobre o bloqueio. Não tudo de uma vez, não de forma elaborada — mas o suficiente, com a honestidade que havia aprendido a praticar com mais consciência, e sem o reflexo automático de minimizar antes que alguém fizesse primeiro.</p>
+ 
+    <div class="dial">— Isso soa muito solitário — ela disse, quando ele terminou.</div>
+ 
+    <div class="dial">— Foi — disse ele. — Em parte porque foi minha escolha ser solitário nisso. Fazia parte do padrão: resolvo sozinho, apresento o resultado pronto, ninguém precisa ver o processo.</div>
+ 
+    <div class="dial">— Conheço esse padrão.</div>
+ 
+    <div class="dial">— Eu sei que você conhece.</div>
+ 
+    <p>Ela olhou para ele com aqueles olhos que tinham aquela qualidade — a mesma de dois anos atrás, a mesma de quando eles foram construindo a linguagem deles nos ensaios — e havia neles algo que era reconhecimento de uma espécie diferente. Não o reconhecimento de alguém que você conhece há tempo. O reconhecimento de alguém que você conhece de verdade, que é diferente e raro.</p>
+ 
+    <div class="dial">— Como você está agora? — ela perguntou. — Não a versão de resposta padrão.</div>
+ 
+    <p>E Theo — que havia passado meses aprendendo a ter acesso à resposta real antes de dar a padrão — respondeu:</p>
+ 
+    <div class="dial">— Melhor. Em processo. Aprendendo a ser menos cobrador de mim mesmo, o que é mais difícil do que parece porque o padrão de cobrança é o que construiu tudo que tenho. — Pausa. — Mas tem uma coisa que está mais clara do que estava antes.</div>
+ 
+    <div class="dial">— O quê?</div>
+ 
+    <div class="dial">— O que eu deixei de dizer quando precisava dizer.</div>
+ 
+    <p>O café havia ficado mais vazio ao redor deles. A tarde havia virado noite com a velocidade das tardes de inverno, e havia uma luz amarela nas mesas e o cheiro de café e o tipo de quietude que tem quando um lugar está chegando no final do expediente.</p>
+ 
+    <p>Lara ficou olhando para ele. E havia naquele olhar — Theo sabia ler aquele olhar — algo que era uma pergunta e uma abertura ao mesmo tempo.</p>
+ 
+    <div class="dial">— Theo — disse ela, com a voz que ela usava quando estava sendo completamente direta. — Você vai me dizer o que é ou vai me fazer perguntar?</div>
+ 
+    <p>E Theo — que havia feito terapia e reconstrução e havia aprendido, com muito custo, a diferença entre a teimosia de crescimento e a teimosia de medo — escolheu, desta vez, não ser o segundo tipo.</p>
+ 
+    <div class="dial">— No parque — disse ele. — Naquela tarde de outubro. Eu ia te dizer que não queria ir embora de uma forma que mudasse o que havia entre nós. E recuei. — Pausa. — Recuei porque era assustador e porque eu era idiota no sentido específico de achar que manter era mais seguro que arriscar. — Ele a olhou. — E gastei dois anos entendendo que não é. Que o que acontece quando você não diz é que a coisa fica lá, não vai embora, e te impede de estar completamente em qualquer outra coisa.</div>
+ 
+    <p>Lara ficou muito quieta. Não a quietude de quem está se fechando — a quietude de quem está ouvindo de verdade.</p>
+ 
+    <div class="dial">— Continue — disse ela.</div>
+ 
+    <div class="dial">— Desde os dezesseis anos — disse ele, com uma voz que havia ficado mais baixa mas não menos firme — você é a pessoa para quem eu quero tocar as coisas que ainda não estão prontas. A única onde eu ouço de verdade o que estou fazendo. — Pausa. — Isso não é sobre a música. É sobre o que a música é para mim, que é o lugar onde sou completamente honesto. E você é a única pessoa com quem sou completamente honesto sem precisar da música no meio.</div>
+ 
+    <div class="hl">
+      <p>O café estava quase vazio. A barista estava limpando as máquinas com o ruído discreto de fim de turno. A luz era aquela luz amarela que faz os rostos ficarem mais próximos da versão verdadeira deles.</p>
+    </div>
+ 
+    <p>Lara ficou olhando para ele por um momento que era daqueles momentos onde você pode sentir o peso do que foi dito ainda se assentando no ar.</p>
+ 
+    <p>E então disse:</p>
+ 
+    <div class="dial">— Eu também fui embora do parque sem dizer o que ia dizer naquele dia.</div>
+ 
+    <div class="dial">— O que você ia dizer?</div>
+ 
+    <div class="dial">— Que você era a única pessoa que me fazia querer ser mais honesta — disse ela. — Não mais perfeita, não mais bem-sucedida. Mais honesta. E que isso era mais assustador do que qualquer outra coisa. — Pausa. — E que eu ia sentir sua falta de um jeito que era diferente de sentir falta de outras pessoas.</div>
+ 
+    <div class="dial">— Diferente como?</div>
+ 
+    <div class="dial">— Como sentir falta de alguma coisa que é sua — disse ela, com simplicidade. — Não de alguém que você gosta. De uma parte de você que estava no outro.</div>
+ 
+    <p>Theo ficou olhando para ela — aqueles olhos castanhos que havia carregado como referência por dois anos de distância — e sentiu algo que era ao mesmo tempo completamente novo e completamente familiar: a sensação de chegar.</p>
+ 
+    <p>Não de chegar num destino externo. De chegar em si mesmo.</p>
+ 
+    <div class="dial">— Dois anos atrasados — disse ele.</div>
+ 
+    <div class="dial">— Melhor tarde do que ausente — disse ela, com o humor seco que ele havia sentido tanta saudade.</div>
+ 
+    <p>Ele riu — aquela risada baixa, genuína, que era a sua — e ela sorriu com a boca inteira, o sorriso que ela guardava para quando estava realmente feliz e que ele havia visto poucas vezes mas memorizado todas.</p>
+ 
+    <p>E desta vez, quando a distância entre eles diminuiu, não havia sino. Não havia prazo. Havia apenas dois jovens num café quase vazio numa cidade grande, finalmente no mesmo lugar ao mesmo tempo.</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(9)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" onclick="openChapter(11)">Próximo →</button>
+  </div>
+</div>
+ 
+<!-- EPÍLOGO -->
+<div class="chapter" id="chapter-11">
+  <div class="chapter-header">
+    <span class="ch-label">Epílogo</span>
+    <h2 class="ch-title">Respirar</h2>
+    <p class="ch-sub">o que fica quando o peso vai</p>
+  </div>
+  <div class="ch-divider">◆</div>
+  <div class="page">
+    <p>Um ano depois daquela noite no café, Theo lançou o primeiro álbum.</p>
+ 
+    <p>Não foi um lançamento espetacular pelo tamanho — não havia arena nem campanha milionária nem o tipo de acesso que produz números grandes na primeira semana. Era um álbum de onze faixas, produzido com cuidado ao longo de oito meses, que soava de um jeito que as pessoas que o ouviram descreviam de formas ligeiramente diferentes mas que convergiam para a mesma coisa: <em>honesto</em>. <em>Real</em>. <em>Como alguém que tem alguma coisa a dizer e decidiu dizer.</em></p>
+ 
+    <p>A quinta faixa tinha o título de <em>"Parque de Quinta"</em>.</p>
+ 
+    <p>Lara ouviu pela primeira vez sozinha, com fone, numa tarde de trabalho interrompida — ele havia mandado o arquivo com uma mensagem que dizia apenas <em>"pode ouvir quando quiser"</em>, que era o jeito dele de dizer que havia alguma coisa importante ali sem ser dramático sobre isso.</p>
+ 
+    <p>Ela ouviu duas vezes seguidas. E então mandou uma mensagem que era:</p>
+ 
+    <div class="dial">— Era sobre aquela tarde.</div>
+ 
+    <div class="dial">— Era — respondeu ele.</div>
+ 
+    <div class="dial">— Desde quando?</div>
+ 
+    <div class="dial">— Desde aquela noite. Cheguei em casa e toquei por três horas.</div>
+ 
+    <p>Houve uma pausa longa. E então:</p>
+ 
+    <div class="dial">— Você podia ter me dito antes que era assim.</div>
+ 
+    <div class="dial">— Podia. Fui idiota.</div>
+ 
+    <div class="dial">— Sim. — E depois: — Mas ficou bonita do mesmo jeito.</div>
+ 
+    <div class="hl">
+      <p>O álbum foi bem — não foi fenômeno, mas foi consistente, com o tipo de audiência que descobre e fica e indica, que é o tipo mais durável. O produtor disse que era o melhor trabalho que Theo havia feito. Theo sabia que era, e sabia por quê: porque havia sido feito do lugar certo, com o padrão de cobrança no lugar certo — útil, não dominante. Ferramenta, não identidade.</p>
+    </div>
+ 
+    <p>A cobrança não havia sumido. Theo seria Theo — haveria sempre aquela voz interna que avaliava, que queria mais, que ficava acordada verificando o que podia ter sido melhor. Mas havia aprendido — com terapia, com o bloqueio, com os dois anos de distância e o custo de uma coisa não dita, com a reconstrução — a ouvi-la de forma diferente. A distinguir quando ela o servia e quando ele estava servindo a ela.</p>
+ 
+    <p>E havia aprendido, com Lara especificamente, que havia um tipo de bem-estar que não se constrói com mais esforço. Que descansar não era riscar do placar. Que ser conhecido — realmente conhecido, sem filtro, antes de qualquer resultado — era algo que a cobrança nunca havia podido comprar.</p>
+ 
+    <p>Numa tarde de quinta-feira — eles haviam mantido o hábito, agora na capital, num parque diferente mas com a mesma qualidade de hora — Lara estava lendo num banco enquanto ele ficava com o violão, tocando coisas sem destino da mesma forma que havia descoberto durante a reconstrução.</p>
+ 
+    <p>Ela baixou o livro eventualmente e ficou olhando para ele tocar.</p>
+ 
+    <div class="dial">— Você está diferente — disse ela.</div>
+ 
+    <div class="dial">— Diferente como?</div>
+ 
+    <div class="dial">— Mais leve. — Ela considerou a palavra. — Não menos intenso. Só mais... dentro de você enquanto toca. Em vez de acima de você avaliando.</div>
+ 
+    <p>Theo parou de tocar por um segundo. Olhou para ela.</p>
+ 
+    <div class="dial">— Isso é a coisa mais precisa que alguém disse sobre o que aconteceu.</div>
+ 
+    <div class="dial">— Eu te conheço desde os dezesseis anos — disse ela, com a secura que era dela. — Tenho dados acumulados.</div>
+ 
+    <p>Ele riu, e foi a risada que era só para quando estava completamente à vontade — não o humor que servia de escudo, mas aquela risada real, de quem está presente no momento sem nenhuma parte de si apontando para outra direção.</p>
+ 
+    <p>Voltou a tocar. Ela voltou ao livro.</p>
+ 
+    <p>O parque tinha aquela luz de fim de tarde de novo — aquela que havia sido a luz de quando estava quase no parque de quinta anos atrás — e havia nela agora algo que não era exatamente diferente mas era diferente para ele: não a luz da antecipação de algo que não foi dito. A luz de algo que foi, e que ficou, e que era real de uma forma que não dependia de mais nada para continuar sendo.</p>
+ 
+    <div class="hl">
+      <p>Theo Alcântara
+         tinha dezenove anos e um álbum e uma terapeuta e uma cobrança interna que havia aprendido a ser ferramenta. Tinha os cabelos do mesmo tamanho de sempre, os olhos castanho-escuros da avó, e a calma de alguém que havia parado de fugir de si mesmo e descoberto que o que havia lá dentro, quando você parava de correr, era habitável.</p>
+    </div>
+ 
+    <p>Tinha, ao lado, uma pessoa de olhos castanhos que o conhecia desde antes de qualquer resultado e que havia escolhido, nas quintas-feiras, ficar.</p>
+ 
+    <p>Não era o final de uma história. Era o começo de uma vida — que é diferente, e que é melhor, porque não precisa de arco dramático para ter sentido.</p>
+ 
+    <p>Só precisa de honestidade. De esforço no lugar certo. De saber quando pousar.</p>
+ 
+    <p>E de, às vezes, numa tarde de quinta com a luz certa e o cheiro de grama e um violão, simplesmente tocar sem que isso precise ser mais do que o que é.</p>
+ 
+    <p style="text-align:center; font-family:'Josefin Sans',sans-serif; font-size:0.85rem; letter-spacing:6px; color: var(--blue-mid); margin-top: 50px; text-transform: uppercase;">✦ fim ✦</p>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="openChapter(10)">← Anterior</button>
+    <span class="ch-nav-center" onclick="showTOC()">Sumário</span>
+    <button class="ch-nav-btn" disabled>Fim ✦</button>
+  </div>
+</div>
+ 
+</div><!-- /book -->
+ 
+<div class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+ 
+<script>
+  function showCover() {
+    document.getElementById('cover').style.display = 'flex';
+    document.getElementById('toc').style.display = 'none';
+    document.getElementById('book').style.display = 'none';
+    window.scrollTo(0,0);
+    setProgress(0);
+  }
+ 
+  function showTOC() {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('toc').style.display = 'block';
+    document.getElementById('book').style.display = 'none';
+    window.scrollTo(0,0);
+    setProgress(0);
+  }
+ 
+  function openChapter(i) {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('toc').style.display = 'none';
+    document.getElementById('book').style.display = 'block';
+    document.querySelectorAll('.chapter').forEach(c => c.classList.remove('active'));
+    const ch = document.getElementById('chapter-' + i);
+    if (ch) ch.classList.add('active');
+    window.scrollTo(0, 0);
+    setProgress(Math.round((i + 1) / 12 * 100));
+  }
+ 
+  function setProgress(pct) {
+    document.getElementById('progress').style.width = pct + '%';
+  }
+ 
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('scrollTop');
+    btn.classList.toggle('vis', window.scrollY > 350);
+  });
+</script>
+</body>
+</html>
+ 
